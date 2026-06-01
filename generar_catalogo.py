@@ -43,12 +43,28 @@ for archivo in tqdm(archivos_fits, desc="Procesando .fits", unit=" archivos"):
 
             snr = 0
             if datos is not None:
-                datos_validos = datos[~np.isnan(datos)] # Descarta los valores que sean 'N/A'
-                if len(datos_validos) > 0:
-                    media = np.mean(datos_validos)
-                    desviacion = np.std(datos_validos)
-                    if desviacion > 0:
-                        snr = round(media / desviacion, 3)
+                # Descarta los valores que sean 'N/A' o nulos
+                datos_validos = datos[~np.isnan(datos)] 
+                num_pixeles = len(datos_validos)
+                
+                if num_pixeles > 0:
+                    # Encontrar el índice central del espectro
+                    centro = num_pixeles // 2
+                    
+                    # Definimos una ventana de 200 píxeles (100 a cada lado del centro)
+                    mitad_ventana = min(100, num_pixeles // 4) 
+                    
+                    inicio = centro - mitad_ventana
+                    fin = centro + mitad_ventana
+                    
+                    # Recortamos solo la parte central del espectro
+                    datos_centro = datos_validos[inicio:fin]
+                    
+                    if len(datos_centro) > 0:
+                        media = np.mean(datos_centro)
+                        desviacion = np.std(datos_centro)
+                        if desviacion > 0:
+                            snr = round(media / desviacion, 3)
 
     except Exception as e:
         ra, dec, fecha_obs, tiempo_exp, snr = "Error", "Error", "Error", "Error", "Error"
